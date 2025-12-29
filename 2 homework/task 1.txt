@@ -1,0 +1,76 @@
+libname Custform "/home/u64370009";
+libname departme "/home/u64370009";
+options fmtsearch=(Custform);
+
+
+DATA FamousActors(label="Famous Actors");
+    length ID 8 Act $20 Money 8 Percent 8 Salperm 8 Nation $20;
+    infile datalines delimiter='#';
+
+	
+	label ID = "Unique Identifier for the actor"
+          Act = "Name of actor"
+          Money = "Total earnings in dollars"
+          Percent = "Percentage of popularity"
+          Salperm = "Salary per month"
+          Nation = "Nationality";
+
+	input ID Act $ Money Percent Salperm Nation $;
+
+
+
+datalines;
+1#Leonardo DiCaprio#20000000.5#0.95#100000#American
+2#Meryl Streep#15000000.75#0.925#30000#American
+3#Dwayne Johnson#25000000#0.9#.#American-Samoan
+4#Scarlett Johansson#18000000.5#0.8953#50000#American-Danish
+5#Will Smith#22000000#0.935#65000#American
+6#Jason Statham#17000000.25#0.885#150000#British
+7#Adam Sandler#8000000#0.25#.#Mozambican
+8#Nicolas Cage#4000000#0.2#15000#American
+;
+run;
+
+
+proc format library=Custform;
+    value $nation_fmt
+        'American' = 'USA'
+        'British' = 'GBR' 
+        'American-Danish' = 'USA/DNK'
+        other = 'Rest of World';
+    
+    value salperm_fmt
+        . = 'Not available'
+        low - 50000 = 'Low Salary'
+        50000 <- high = 'High Salary';
+run;
+
+data final_result;
+    set FamousActors;
+    format Nation $nation_fmt.;
+    format Salperm salperm_fmt.;
+    format Money dollar15.2;
+    format Percent percent6.2;
+run;
+
+proc print data=final_result label;
+run;
+
+
+
+
+
+
+
+
+DATA departme.dep;
+
+    length Depid 8 Depnam $9;
+	input Depid Depnam $;
+
+datalines;
+1 HR
+2 IT
+3 MARKETING
+;
+run;

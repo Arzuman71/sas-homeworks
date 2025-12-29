@@ -1,0 +1,25 @@
+libname libdata "/home/u64370009";
+
+data want;
+    set libdata.dec;
+    
+    if MEAN = round(MEAN) then do;
+        MEAN_DEC = strip(put(MEAN, best.));
+    end;
+    else do;
+        if MEAN > 20 then MEAN_DEC = strip(put(MEAN, 8.1));
+        else if MEAN >= 10 then MEAN_DEC = strip(put(MEAN, 8.2));
+        else MEAN_DEC = strip(put(MEAN, 8.3));
+    end;
+    
+
+    if STD = round(STD) then do;
+        STD_DEC = strip(put(STD, best.));
+    end;
+    else do;
+        if STD > 15 then STD_DEC = strip(put(STD, 8.1));
+        else if STD >= 10 then STD_DEC = strip(put(STD, 8.2));
+        else STD_DEC = strip(put(STD, 8.3));
+    end;
+    
+run;

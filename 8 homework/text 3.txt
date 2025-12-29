@@ -1,0 +1,64 @@
+libname people '/home/u64370009';
+
+data demo1;
+	set people.demo;
+run;
+
+proc means data=demo1 noprint;
+	var age;
+	output out=age_stats 
+	n=n 
+	mean=mean 
+	min=min 
+	max=max;
+run;
+
+
+/* Step 3: Reshape Age stats into the desired format */
+data age_final;
+    length PARAM $10 STAT $20 RES $20;
+    set age_stats;
+    
+    PARAM = "Age";
+    STAT = "n";
+    RES = strip(put(n, 8.));
+    output;
+    
+    STAT = "Mean";
+    RES = strip(put(mean, 8.1));
+    output;
+    
+    STAT = "Min, Max";
+    RES = strip(put(min, 8.)) || ", " || strip(put(max, 8.));
+    output;
+    
+    keep PARAM STAT RES;
+run;
+
+
+
+proc freq data=demo1 noprint;
+	tables gender/ out=gender_freq;
+run;
+
+
+
+data gender_final;
+    length PARAM $10 STAT $20 RES $20;
+    set gender_freq;
+    
+    PARAM = "Gender";
+    STAT = gender;
+    
+    RES = strip(count);
+    
+    keep PARAM STAT RES;
+run;
+
+data final;
+set age_final gender_final;
+
+run;
+
+proc print data=final noobs;
+run;

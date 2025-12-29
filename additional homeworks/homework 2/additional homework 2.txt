@@ -1,0 +1,70 @@
+libname per "/home/u64370009";
+
+
+proc format;
+
+ value $idfmt
+        '001' = 'I'
+        '002' = 'II'
+        '003' = 'III'
+        '004' = 'IV'
+        '005' = 'V'
+    ;
+    
+    
+    
+        value $gender
+        'm' = 'Male'
+        'f' = 'Female'
+    ;
+    
+    
+        value weight_cat
+        low -< 80 = 'Less than 80'
+        80 = 'Equal to 80'
+        80 <- high = 'More than 80'
+    ;
+run;
+
+
+
+data employee;
+
+length ID $3 NS $17;
+infile datalines delimiter="#";
+input ID $ NS $ COL1 $ COL2 COL3 $ COL4 COL5;
+
+datalines;
+001#Karen Vardanyan#m#96.915#kg#1045.12#18.66
+002#Maria Aramyan#f#78.188#kg#1201.6#19.166
+003#Harutyun Manukyan#m#56.866#kg#1255.89#16.667
+004#Irina Alixanyan#f#80#kg#1450.11#19.1416
+005#Karine Arustamyan#f#79.95#kg#1442.45#17.77777
+;
+
+
+ 
+run;
+
+data per.formatted;
+set employee;
+
+format ID $idfmt.
+           COL1 $gender.
+           COL2 weight_cat.
+           COL4 dollar10.1
+           COL5 8.2;
+
+
+
+run;
+
+
+
+
+
+
+
+
+
+

@@ -1,0 +1,27 @@
+libname dataDM "/home/u64370009";
+
+
+proc format;
+
+     value AGEGRPFormat
+         low -< 65 = '<65'
+        65 - 80 = '65-80'
+        80< - high = '>80'
+    ;
+    
+     invalue AGEGRPNFormat
+         '<65' = 1
+        '65-80' = 2
+        '>80' = 3
+    ;
+
+run;
+
+
+data result;
+  set dataDM.dm;
+  
+  AGEGRP  = put(age, AGEGRPFormat.);
+  AGEGRPN = input(AGEGRP,AGEGRPNFormat.);
+  
+run;

@@ -1,0 +1,24 @@
+data Classes;
+    length ClassID  ClassName $30 Instructor $30 Schedule $30 Room $10;
+    infile datalines delimiter='#';
+    
+    label
+        ClassID = "Class Identifier"
+        ClassName = "Class Full Name"
+        Instructor = "Instructor Name"
+        Schedule = "Schedule Timelines"
+        Room = "Room Number"
+    ;
+
+    input ClassID ClassName $ Instructor $ Schedule $ Room $;
+    datalines;
+101#Algebra I#Mr. John Smith#Mon & Wed, 10 AM#Room A1
+102#English Literature#Ms. Anna Johnson#Tue & Thu, 11:30 AM#Room B2
+103#General Chemistry#Dr. Mark Lee#Mon & Wed, 2 PM#Room C3
+104#World History#Mrs. Emily Clark#Tue & Thu, 1 PM#Room D4
+105#Intro to Physics#Dr. Sarah Brown#Mon & Wed, 3 PM#Room E5
+;
+run;
+
+proc print data=Classes label;
+run;

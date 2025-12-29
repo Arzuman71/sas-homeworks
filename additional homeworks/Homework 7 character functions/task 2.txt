@@ -1,0 +1,74 @@
+PROC IMPORT DATAFILE="/home/u64370009/data.xlsx" 
+OUT=String 
+DBMS=XLSX 
+REPLACE;
+range="STRING$A1:A3";
+getnames=no;
+RUN;
+
+data onlyFirstLetter;
+set String;
+	    A = LOWCASE(A);
+	    A = UPCASE(SUBSTR(A, 1, 1)) || SUBSTR(A, 2);
+run;
+
+data last4th;
+set String;
+
+fourth_from_end = SCAN(A, -4);
+run;
+
+data onlyDigits;
+    set String;
+    length digits_only $50 digit_count 8;
+   
+    digits_only = compbl(strip(COMPRESS(A, '', 'kd')));
+
+    digit_count = 0;
+    do i = 1 to LENGTHN(digits_only);
+        if PRXMATCH('/[0-9]/', SUBSTR(digits_only, i, 1)) then
+            digit_count + 1;
+    end;
+    
+    keep A digits_only digit_count;
+run;
+
+
+data onlyCapitalLetters;
+    set String;
+    length caps_only $50;
+
+    caps_only = compbl(strip(COMPRESS(A, '', 'ku')));
+
+    letter_count = 0;
+    do i = 1 to LENGTHN(caps_only);
+        if PRXMATCH('/[A-Za-z]/', SUBSTR(caps_only, i, 1)) then
+            letter_count + 1;
+    end;
+    
+    keep A caps_only letter_count;
+run;
+
+
+
+data addFirstLetterToEnd;
+    set String;
+    length result $700;
+    
+    first_letter = '';
+    
+    do i = 1 to LENGTHN(A);
+        current_char = SUBSTR(A, i, 1);
+        
+        if PRXMATCH('/[A-Za-z]/', current_char) then do;
+            first_letter = current_char;
+            leave;
+        end;
+    end;
+   
+
+    result = CATS(A, first_letter);
+        
+    keep first_letter result;
+run;
+

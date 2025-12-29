@@ -1,0 +1,59 @@
+proc format;
+    value noxfmt
+        .       = "NOx is missing"           
+        low - <0.35 = "less than 0.35"       
+        0.35 - high = "greater or equal to 0.35";
+run;
+
+proc sort data=sashelp.gas out=sorted;
+by FUEL  CpRATIO;
+run;
+
+data res1;
+set sorted (keep=FUEL NOx);
+run;
+
+
+data FUEL_CODES;
+infile datalines delimiter="#";
+input Fuel $ FuelCD $;
+
+datalines;
+Gasohol#F4
+Methanol#F2
+Ethanol#F5
+94%Eth#F6
+82rongas#F1
+Indolene#F3
+;
+run;
+
+proc sort data=res1;
+by Fuel;
+run;
+
+proc sort data=FUEL_CODES;
+by Fuel;
+run;
+
+data merged;
+merge res1 FUEL_CODES;
+by fuel;
+run;
+
+data result;
+length groupedNOx $30;
+set merged;
+
+format NOx noxfmt.;
+
+run;
+
+
+
+
+
+
+
+
+

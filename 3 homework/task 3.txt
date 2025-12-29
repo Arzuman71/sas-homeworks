@@ -1,0 +1,38 @@
+DATA Animals;
+		infile datalines delimiter="#";
+	length ID 8 Animal $20 Type $8 Weight 8 Stat $20;
+	input ID Animal $ Type $ Weight Stat $;
+	
+	datalines;
+1#Elephant#Mammal#5000#Vulnerable
+2#Bald Eagle#Bird#6#Not Endangered
+3#Great White Shark#Fish#1100#Vulnerable
+4#Lion#Mammal#85#Vulnerable
+5#Kangaroo#Mammal#85#Vulnerable
+6#Ostrich#Bird#130#Endangered
+7#Komodo Dragon#Mammal#85#Endangered
+8#Blue Whale#Mammal#150000#Endangered
+9#Emu#Bird#130#Vulnerable
+;
+run;
+
+data animals_new;
+    set animals;
+    length animalSize $30 statCase $30 desType $30;
+    
+      If   weight<100 then animalSize="Small";
+ else if weight>= 100 then animalSize="Large";
+ else animalSize="  ";
+ 
+   If   Stat="Endangered" then statCase="High";
+ else statCase="Medium";
+ 
+ if animalSize="Small" and stat="Endangered" then desType="Small,Endangered";
+  else if animalSize="Small" and stat="Vulnerable" then desType="Small,Vulnerable";
+  else if animalSize="Large" and stat="Endangered" then desType="Large,Endangered";
+   else  if animalSize="Large" and stat="Vulnerable" then desType="Large,Vulnerable";
+   else  if animalSize="Small" and stat="Not Endangered" then desType="Small,Not endangered";
+ run;
+
+proc print data=animals_new;
+run;

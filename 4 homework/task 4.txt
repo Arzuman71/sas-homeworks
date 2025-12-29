@@ -1,0 +1,36 @@
+data stats;
+	infile datalines delimiter='#';
+	length Day $8 Per $20 Temp 8;
+	input Day $ Per $ Temp;
+	datalines;
+Day 1#Morning#15
+Day 1#Afternoon#22
+Day 1#Evening#18
+Day 1#Night#12
+Day 2#Morning#14
+Day 2#Afternoon#24
+Day 2#Evening#19
+Day 2#Night#13
+Day 3#Morning#16
+Day 3#Afternoon#25
+Day 3#Evening#20
+Day 3#Night#14
+run;
+
+proc sort data=stats out=statsSorted;
+	by Day descending Temp;
+run;
+
+data statsWithTempMax;
+	set statsSorted;
+	by Day;
+	
+	RETAIN MaxTemp;
+
+
+
+	if first.Day then MaxTemp=Temp;
+run;
+
+proc print data=statsWithTempMax;
+run;

@@ -1,0 +1,27 @@
+
+
+PROC IMPORT DATAFILE="/home/u64370009/Dataset1.xlsx"
+    OUT=Dataset1
+    DBMS=XLSX
+    REPLACE;
+RUN;
+
+
+PROC IMPORT DATAFILE="/home/u64370009/Dataset2.xlsx"
+    OUT=Dataset2
+    DBMS=XLSX
+    REPLACE;
+RUN;
+
+proc sort data=Dataset1;
+by id team;
+run;
+
+proc sort data=Dataset2;
+by id team;
+run;
+
+data merged;
+merge Dataset1 Dataset2;
+by id team;
+run;

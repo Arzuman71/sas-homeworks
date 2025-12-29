@@ -1,0 +1,81 @@
+libname per "/home/u64370009";
+
+
+
+proc format;
+
+     value total_cat
+     low -< 240 = 'less then 240'
+        240 -< 260 = 'between 240 and 260'
+        260 -< 280 = 'between 260 and 280'
+        280 - high = 'More or equal 280'
+    ;
+
+run;
+
+
+
+data students;
+
+length Name $9;
+infile datalines delimiter="#";
+input ID Name $ Score1 Score2 Score3;
+
+datalines;
+1#Arsine#99#90#91
+2#Sargis#81#85#91
+3#Armine#61#68#94
+4#Mari#82#82#83
+5#Sergey#51#55#71
+6#Anna#64#81#81
+7#Hovhannes#95#42#94
+8#Hayk#100#96#96
+;
+ 
+run;
+
+data res;
+set students;
+length surname $9;
+
+label Score1 = "Score first"
+	  Score2 = "Score second"
+	  Score3 = "Score thired"
+	  ;
+total= sum(Score1, Score2, Score3);
+
+if name in("Hovhannes", "Sargis", "Mari", "Anna", "Hayk") then surname = "Manukyan";
+else if name in("Armine", "Sergey","Arsine")then surname = "Stepanyan";
+
+
+if total >= 280 then GRADE = "A+";
+else if total >= 260 and total < 280 then GRADE = "A";
+else if total >= 240 and total < 260 then GRADE ="B";
+else GRADE = "C";
+
+
+format total total_cat.; 
+
+label Score2 = ' ';
+run;
+
+
+data per.cleanRes;
+ set res;
+ where total > 200 or (score1 >= 65 and score2 >= 65 and score3 >= 65);
+run;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

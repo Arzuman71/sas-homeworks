@@ -1,0 +1,7 @@
+data birthday_calc;
+	birthday='06MAY1998'd;
+	today=today();
+	days_diff=today - birthday;
+	years_diff=intck('year', birthday, today);
+	format birthday today date9.;
+run;

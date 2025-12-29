@@ -1,0 +1,64 @@
+data HEART;
+    set sashelp.heart;
+run;
+
+data _null_;
+    set heart nobs=total_obs;
+    call symputx('total_obs', total_obs);
+    stop;
+run;
+
+
+proc freq data=heart noprint;
+    tables status*sex*smoking_status / out=freq_results;
+run;
+
+
+
+data smoking_freq_results;
+    set freq_results;
+    length count_with_percent $50;
+
+    percent = (count / &total_obs) * 100;
+    percent_formatted = put(percent, 8.1);
+    count_with_percent = cat(count, ' (', strip(percent_formatted), ')');
+    
+    keep status sex smoking_status count_with_percent count percent;
+run;
+
+
+data dead_patients;
+    set sashelp.heart;
+    where status = 'Dead';
+run;
+
+proc sort data=dead_patients;
+by deathcause;
+run; 
+
+proc means data=dead_patients n median mean min std max maxdec=3 noprint;
+    by deathcause;
+    var ageatdeath;
+    output out=dead_means_raw
+        n=n_raw
+        median=median_raw
+        mean=mean_raw
+        min=min_raw
+        std=std_raw
+        max=max_raw;
+run;
+
+
+data dead_stats_formatted;
+    set dead_means_raw;
+    
+    length N $10 Median $10 Mean $10 StdDev $10 MinMax $20;
+    
+    N = put(n_raw, 8.0);
+    Median = put(median_raw, 8.1);
+    Mean = put(mean_raw, 8.1);
+    StdDev = put(std_raw, 8.2);
+    MinMax = cat(strip(put(min_raw, best.)), ', ', strip(put(max_raw, best.)));
+    
+    keep deathcause N Median Mean StdDev MinMax;
+run;

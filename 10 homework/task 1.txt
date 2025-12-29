@@ -1,0 +1,18 @@
+proc sort data=sashelp.cars out=uniue_cars nodupkey;
+    by make;
+run;
+
+data uniue_cars_count;
+    set uniue_cars nobs=total_obs;
+    call symputx('unique_makes_count', total_obs);
+    stop;
+run;
+
+%put Number of unique car makes: &unique_makes_count;
+
+%let current_date = %sysfunc(today(), date9.);
+
+data cars_&current_date;
+    set sashelp.cars;
+    unique_makes_count = &unique_makes_count;
+run;

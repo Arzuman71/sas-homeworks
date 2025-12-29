@@ -1,0 +1,28 @@
+data dates;
+	values = 'forms';
+    date22112 = 22112;
+    date23359 = 23359;
+    date20221 = 20221;
+    Todaydate = today();
+    date48554 = 48554;
+    date666554422 = 666554422;
+    
+     format date22112 date9.           
+           date23359 ddmmyy10.        
+           date20221 yymmdd10.       
+           Todaydate mmddyyd10.        
+           date48554 time8.           
+           date666554422 e8601dt19.;
+run;
+
+proc print data=dates label;
+
+    label 
+    	  values = 'Values'
+    	  date22112 = '22112'
+          date23359 = '23359'
+          date20221 = '20221'
+          Todaydate = "Today's date"
+          date48554 = '48554'
+          date666554422 = '666554422';
+run;

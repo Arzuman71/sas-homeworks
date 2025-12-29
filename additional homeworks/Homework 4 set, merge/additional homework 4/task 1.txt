@@ -1,0 +1,47 @@
+data employee;
+    infile datalines delimiter="#";
+    length Name $9 Surname $9 Department $30;
+    input Name $ Surname $ Salary :dollar8. Department $;
+    datalines;
+Daniela#Townsend#$10200.00#Human Resources
+Katherine#Bauer#$5800.00#Research and Development
+Shane#Stevenson#$6500.00#Production
+Neo#Peters#$7200.00#Marketing
+Aron#Steele#$3200.00#Accounting and Finance
+Eric#Ray#$22000.00#Operations management
+;
+run;
+
+
+data people;
+infile datalines delimiter="#";
+length Name $11 Surname $10;
+input Name $ Number	Surname $;
+
+datalines;
+Aron#15#Hutchinson
+Abdulrahman#2#Villegas
+Wendy#64#Smith
+Karim#9#Benzema
+;
+run;
+
+data res;
+length Name $11 Surname $10;
+set employee people;
+
+ keep NAME SALARY NUMBER;
+run;
+
+
+proc sort data=res;
+by name;
+run;
+
+proc print data=res;
+
+format Salary dollar9.2;
+run;
+
+
+

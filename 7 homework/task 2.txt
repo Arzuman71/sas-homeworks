@@ -1,0 +1,30 @@
+data word_count_and_latest_forest;
+	length sentence $500;
+	sentence="The forest was serene, with birds filling the forest with their songs. The trees in the forest stood tall, their branches high in the forest sky. The forest floor was covered in moss, untouched by the rush of the outside world.";
+	
+
+    clean_sentence = compbl(sentence);
+    
+    original_length = length(clean_sentence);
+    without_forest = tranwrd(lowcase(clean_sentence), 'forest', '');
+    new_length = length(without_forest);
+    
+    forestToGetter = original_length - new_length;
+    
+    word_count = round(forestToGetter / 6);
+    
+    /* Find the latest occurrence by searching backwards */
+    latest_position = 0;
+    current_pos = 1;
+    
+    do while (current_pos > 0);
+        pos = find(lowcase(sentence), 'forest', current_pos);
+        if pos > 0 then do;
+            latest_position = pos;
+            current_pos = pos + 1;
+        end;
+        else current_pos = 0;
+    end;
+   
+    drop clean_sentence current_pos pos;
+run;

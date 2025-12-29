@@ -1,0 +1,27 @@
+data singers;
+	infile datalines delimiter="#";
+	length Singer $20 Age 8;
+	input Singer $ Age;
+	datalines;
+Adele#35
+Taylor Swift#34
+Ed Sheeran#33
+Beyoncé#42
+Bruno Mars#39
+Lady Gaga#38
+Justin Bieber#30
+;
+run;
+
+data singersWithAvgAge;
+	set singers end=eof;
+		total_age + Age;
+		count + 1;
+	AvgAge=total_age / count;
+	
+	if eof;
+	keep AvgAge;
+run;
+
+proc print data=singersWithAvgAge;
+run;

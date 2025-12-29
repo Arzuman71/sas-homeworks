@@ -1,0 +1,59 @@
+data exchange_rate_analysis;
+	ExchangeRate=400;
+	Year=1;
+	output;
+
+	do while (ExchangeRate <=1100);
+		Year + 1;
+		ExchangeRate=ExchangeRate * 1.10;
+		output;
+	end;
+run;
+
+proc sort data=exchange_rate_analysis;
+by ExchangeRate;
+run;
+
+data forResult;
+		set exchange_rate_analysis end=eof;
+		result = ExchangeRate;
+
+	if eof;
+ keep result;
+run;
+
+proc print data=forResult;
+run;
+
+
+
+
+----------------------------------
+
+
+
+data exchange_rate;
+    ExchangeRate = 400;
+    Year = 1;
+    
+    output;
+
+    do until (ExchangeRate > 1100);
+        Year + 1;
+        ExchangeRate = ExchangeRate * 1.10;
+        output;
+    end;
+run;
+
+
+data forResult;
+do until (eof);
+		set exchange_rate end=eof;
+		result = ExchangeRate;
+
+	end;
+ keep result;
+run;
+
+proc print data=forResult;
+run;

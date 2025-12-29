@@ -1,0 +1,41 @@
+data first second;
+	set sashelp.shoes;
+
+	if Region='Africa' then
+		do;
+
+			if Subsidiary='Addis Ababa' then
+				output first;
+
+			if Subsidiary='Algiers' then
+				output second;
+		end;
+run;
+
+proc sort data=first;
+by Product;
+run;
+
+proc sort data=second;
+by Product;
+run;
+
+data merged_with_difference;
+	merge first (rename=(Sales=Sales_Addis)) second (rename=(Sales=Sales_Algiers));
+	by Product;
+	
+	Sales_Difference=Sales_Algiers - Sales_Addis;
+	
+	label Sales_Difference="Difference in Sales (Algiers - Addis Ababa)" 
+		  Sales_Addis="Sales in Addis Ababa"
+		  Sales_Algiers="Sales in Algiers";
+run;
+
+data final_result;
+	set merged_with_difference;
+	format Sales_Difference dollar15.2;
+run;
+
+proc print data=final_result label;
+	var Product Sales_Addis Sales_Algiers Sales_Difference;
+run;

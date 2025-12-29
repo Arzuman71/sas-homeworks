@@ -1,0 +1,16 @@
+
+PROC IMPORT DATAFILE="/home/u64370009/Test/University.xlsx"
+    OUT=Employees
+    DBMS=XLSX
+    REPLACE;
+    SHEET="Employees";
+RUN;
+
+
+PROC IMPORT DATAFILE="/home/u64370009/Test/University.xlsx"
+    OUT=Students
+    DBMS=XLSX
+    REPLACE;
+    range="Students$B1:E5";
+    
+RUN;

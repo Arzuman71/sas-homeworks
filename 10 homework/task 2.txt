@@ -1,0 +1,37 @@
+
+libname tbls '/home/u64370009';
+
+data clean_scores;
+	set tbls.score;
+	
+ array scores[8] score1 -score8;
+
+    do i = 1 to dim(scores);
+    if missing(scores[i]) then scores[i] = 0;
+    if scores[i] < 0 then scores[i] = abs(scores[i]);
+    if scores[i] > 10 then scores[i] = 10;
+    end;
+    
+    avg_score = round(mean(of score1-score8), 0.01);
+
+    drop i;
+run;
+
+
+data _null_;
+    set clean_scores;
+    
+    call symputx(stname, avg_score);
+
+    put "Student: " stname " - Average Score: " avg_score;
+run;
+
+
+%put === Created Macro Variables ===;
+%put Aram: &Aram;
+%put Narek: &Narek;
+%put Mariam: &Mariam;
+%put Tigran: &Tigran;
+%put Anahit: &Anahit;
+%put Vartan: &Vartan;
+%put Siranush: &Siranush;

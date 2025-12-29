@@ -1,0 +1,35 @@
+libname dataDM "/home/u64370009";
+
+data dates;
+	input YEAR DATE TIME;
+	datalines;
+2018 22044 41552
+2019 22451 40512
+2020 22345 40001
+2021 22115 40564
+2022 22664 40995
+2023 22881 40325
+2024 20212 39945
+2025 22334 39465
+2026 21284 44112
+  ;
+run;
+
+
+data result;
+    set dates;
+    length DATE1 $10 time1 $8;
+    length date_fmt $10 time_fmt $8;
+    
+    if (mod(year, 4) = 0 and mod(year, 100) ne 0) or mod(year, 400) = 0 then do;
+        date_fmt = 'yymmdd10.';
+        time_fmt = 'time8.';
+    end;
+    else do;
+        date_fmt = 'date9.';
+        time_fmt = 'time5.';
+    end;
+    
+    DATE1 = putn(date, date_fmt);
+    time1 = putn(time, time_fmt);
+run;

@@ -1,0 +1,21 @@
+DATA sports_info;
+    infile '/home/u64370009/Test/sports_info.csv' dsd;
+    length ID 8 Name $30 Sport $20 Team $30 Country $20 Achievements $100;
+    
+    input ID Name $ Sport $ Team $ Country $ Achievements $;
+RUN;
+
+DATA sports_info_labeled;
+    set sports_info;
+    
+    /* Метки для переменных */
+    label ID = "Athlete Identifier"
+          Name = "Athlete Full Name"
+          Sport = "Sport Type"
+          Team = "Current Team"
+          Country = "Nationality"
+          Achievements = "Major Achievements and Awards";
+RUN;
+
+proc print data=sports_info_labeled label;
+run;

@@ -1,0 +1,19 @@
+%macro prime(n);
+    data primes;
+        do i = 2 to &n;
+            prime = 1;
+            do j = 2 to i-1;
+                if mod(i, j) = 0 then do;
+                    prime = 0;
+                    leave;
+                end;
+            end;
+            if prime = 1 then output;
+        end;
+        keep i;
+        rename i = prime_number;
+    run;
+%mend prime;
+
+
+%prime(10);

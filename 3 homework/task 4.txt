@@ -1,0 +1,44 @@
+
+DATA products;
+		infile datalines delimiter="#";
+
+	input Prod $ Price Store $;
+	
+	datalines;
+Apple#2.5#Store A
+Banana#1.2#Store B
+Orange#1.8#Store C
+Orange#3#Store A
+Banana#1.5#Store A
+Apple#2#Store B
+Grape#3#Store A
+Banana#2.8#Store C
+;
+run;
+
+proc sort data=products;
+    by Prod Price;
+run;
+
+data products_final;
+	set products;
+	by prod price;
+	length Store_Type $30 Store_Num 8;
+
+
+	if first.prod then
+		Store_Type="The cheapest store";
+	else if last.prod then
+		Store_Type="Most expensive store";
+
+	  select (Store);
+        when ('Store A') Store_Num = 1;
+        when ('Store B') Store_Num = 2;
+        when ('Store C') Store_Num = 3;
+        otherwise Store_Num = .;
+    end;
+run;
+
+proc print data=products_final;
+	var Prod Price Store Store_Num Store_Type;
+run;

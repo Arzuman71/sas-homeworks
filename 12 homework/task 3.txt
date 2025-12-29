@@ -1,0 +1,14 @@
+
+proc sql noprint;
+    select count(*) into :count_M
+    from sashelp.class
+    where sex = 'M';
+    
+    select count(*) into :count_F
+    from sashelp.class
+    where sex = 'F';
+quit;
+
+
+%put M: &count_M;
+%put F: &count_F;

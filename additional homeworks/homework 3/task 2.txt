@@ -1,0 +1,14 @@
+data demo;
+set sashelp.demographics;
+length RegionName $30;
+select(Region);
+        when('EUR') RegionName = 'European Region';
+        when('AFR') RegionName = 'African Region';
+        when('EMR') RegionName = 'Eastern Mediterranean Region';
+        when('SEAR') RegionName = 'South-East Asia Region';
+        otherwise RegionName = 'Other Regions';
+    end;
+
+
+
+run;

@@ -1,0 +1,15 @@
+libname libdata "/home/u64370009";
+
+data want;
+    set libdata.demog;
+    startDate = input(TSTARTC, yymmdd10.);
+    endDate = input(TENDC, date9.);
+    
+    if not missing(startDate) and not missing(endDate)then do;
+    TRTDUR =  endDate - startDate;
+    if TRTDUR = 0 then TRTDUR = 1;
+    end;
+    else call missing(TRTDUR ); 
+    
+    drop endDate startDate;
+run;

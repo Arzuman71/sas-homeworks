@@ -1,0 +1,36 @@
+PROC IMPORT DATAFILE="/home/u64370009/data.xlsx" OUT=CONV DBMS=XLSX REPLACE;
+RUN;
+
+
+/* Imputation Part */
+data result;
+	set conv;
+
+	if (scan(start, 2)="UNK" and scan(start, 3)="UNK") or scan(start, 3)="UNK" then 
+	do;
+	STARTN=input(TRANWRD(start, 'UNK', '01'), yymmdd10.);
+	end;
+	else if not missing(start) then STARTN=input(start, yymmdd10.);
+		
+		
+	if scan(end, 2)="UNK" AND scan(end, 3)="UNK" then 
+	do;
+	ENDN = intnx('month', input(TRANWRD(end, 'UNK-UNK', '12-01'), yymmdd10.), 0, 'end');
+	end;
+	else if scan(end, 3)="UNK" then 
+	do;
+	ENDN = intnx('month', input(TRANWRD(end, 'UNK', '01'), yymmdd10.), 0, 'end');
+	end;
+	else if not missing(end) then ENDN = input(end, yymmdd10.);
+	
+
+	if not missing(start) and missing(end) then 
+	do;
+	year_part = year(STARTN);
+	ENDN = intnx('month', mdy(12, 01, year_part), 0, 'end');
+	end;
+	
+	format STARTN yymmdd10. ENDN yymmdd10.;
+	keep START STARTN END ENDN;
+run;
+

@@ -1,0 +1,53 @@
+
+%macro desc_stats(
+    input_ds=,          /* Input dataset */
+    variable=,          /* Variable for statistics */
+    statistics=,        /* List of statistics */
+    by_vars=,           /* Optional BY variables */
+    output_ds=stats_out /* Output dataset */
+);
+
+
+     proc sort data=&input_ds out=sorted_data;
+		by &by_vars;
+	run;
+
+
+
+    proc means data=sorted_data noprint nway;
+		 by &by_vars;
+        var &variable;
+        output out=temp_stats
+            %do i = 1 %to %sysfunc(countw(&statistics));
+                %let stat = %scan(&statistics, &i);
+                &stat = &stat
+            %end;
+        ;
+    run;
+
+
+    proc transpose data=temp_stats out=&output_ds(rename=(_NAME_=Statistic COL1=Value));
+            by &by_vars;
+        var 
+        %do i = 1 %to %sysfunc(countw(&statistics));
+            %let stat = %scan(&statistics, &i);
+            &stat
+        %end;;
+    run;
+
+%mend desc_stats;
+
+
+data class_with_groups;
+    set sashelp.class;
+    if ranuni(12345) < 0.5 then Height_Group = 'Group1';
+    else Height_Group = 'Group2';
+run;
+
+%desc_stats(
+    input_ds=class_with_groups,
+    variable=Weight,
+    statistics=mean median std min max n,
+    by_vars=Sex Height_Group,
+    output_ds=weight_stats_by_sex_height
+);

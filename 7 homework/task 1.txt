@@ -1,0 +1,108 @@
+data performance;
+	infile datalines delimiter='#';
+	length FName $20 Score $20 Desc $30;
+	INPUT FName $ Score $ Desc $;
+	datalines;
+JaMEs_SmiTH#35 goals#Phenomenal performance!
+EtHaN_MilLeR#Goals - 26#Outstanding performance!
+SaMuAl_kiNg#16 g.#Outstanding performance!
+meGaN_JohNs#19 (goals)#Good performance!
+SamIr_nasRi#7 Needs#improvement in performance.
+ThOMas_mullER#Goals-goal 7#Legendary performance!!!
+;
+run;
+
+
+/* Separate name and surname of people keeping them in new variables, and making only first letter
+uppercase, */
+data SeparateNameAndSurname;
+	set performance;
+	First_Name=scan(FName, 1, '_');
+	Last_Name=scan(FName, 2, '_');
+	First_Name=propcase(lowcase(First_Name));
+	Last_Name=propcase(lowcase(Last_Name));
+	keep First_Name Last_Name Score Desc;
+run;
+
+
+/* Get the new variable based on previous ones by concatenation of name and surname. For name keep only
+first letter and put “.” (ex. J. Smith), */
+data ex2;
+	set SeparateNameAndSurname;
+	Full_Name=catx(' ', substr(First_Name, 1, 1) || '.', Last_Name);
+	keep Full_Name Score Desc;
+run;
+
+
+/* Get the length of each surname and get a FLAG variable with “Y” value for the longest surname. */
+data ex3first;
+	set SeparateNameAndSurname;
+	SurnameLength=length(Last_Name);
+	var=1;
+run;
+
+proc sort data=ex3first;
+	by var descending SurnameLength;
+
+data ex3second;
+	set ex3first;
+	by var descending SurnameLength;
+	retain max_length;
+
+	if first.var then
+		max_length=SurnameLength;
+
+	if SurnameLength=max_length then
+		flag='Y';
+	else
+		flag='N';
+run;
+
+
+/* Get the goals number from Score variable and store it in any numeric variable, */
+data ex4;
+    set performance;
+    Goals_Number = input(compress(Score, '', 'kd'), 8.);
+run;
+
+
+/* In Desc variable, replace “performance” word with “achievement”. */
+data ex5;
+    set performance;
+
+    New_Desc = tranwrd(Desc, 'performance', 'achievement');
+run;
+
+
+/* Remove “goal” words from Score (not the expression, but a word). */
+data ex6;
+    set performance;
+    
+    goal_position = findw(Score, 'goal');
+    
+    if goal_position > 0 then do;
+        part_before = substr(Score, 1, goal_position - 1);
+        part_after = substr(Score, goal_position + length('goal'));
+        score = cats(part_before, part_after);
+    end;
+    
+run;
+
+
+/* Set the dataset to another one and keep the observations where Score has no letters in the value. */
+data ex7;
+    set SeparateNameAndSurname;
+    number = compress(Score, '', 'kd');
+    if not missing(number)then do;
+     Score_number = input(number, 8.);
+   end;
+   
+   drop number;
+run;
+
+
+
+
+
+
+

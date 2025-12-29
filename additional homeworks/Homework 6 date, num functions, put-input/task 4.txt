@@ -1,0 +1,25 @@
+
+
+data dataX;
+    input X ;
+    
+    datalines;
+15.44
+66.586
+9999.855
+-664.2
+-89.885
+31.94
+-11
+;
+run;
+
+data result;
+set datax;
+
+Y1 = put(int(x), best.);
+Y2 = put(ceil(x), best.);
+Y3 = put(floor(x), best.);
+Y4 = put(round(x, 0.1), best.);
+
+run; 

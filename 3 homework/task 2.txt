@@ -1,0 +1,27 @@
+DATA Animals;
+		infile datalines delimiter="#";
+	length ID 8 Animal $20 Type $8 Weight 8 Stat $20;
+	input ID Animal $ Type $ Weight Stat $;
+	
+	datalines;
+1#Elephant#Mammal#5000#Vulnerable
+2#Bald Eagle#Bird#6#Not Endangered
+3#Great White Shark#Fish#1100#Vulnerable
+4#Lion#Mammal#85#Vulnerable
+5#Kangaroo#Mammal#85#Vulnerable
+6#Ostrich#Bird#130#Endangered
+7#Komodo Dragon#Mammal#85#Endangered
+8#Blue Whale#Mammal#150000#Endangered
+9#Emu#Bird#130#Vulnerable
+;
+run;
+
+proc sort data=animals out=Anim_unq dupout=Anim_dup nodupkey;
+    by Type descending Weight;
+run;
+
+proc print data=Anim_dup;
+run;
+
+proc print data=Anim_unq;
+run;

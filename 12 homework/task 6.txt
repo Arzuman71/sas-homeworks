@@ -1,0 +1,22 @@
+data Scores;
+    input Name $ Score;
+    datalines;
+David 75
+Ann 84
+John 92
+Sam 91
+Ray 100
+Robin 72
+Michael 100
+Lisa 92
+Kevin 88
+Maria 95
+;
+run;
+
+
+proc sql;
+    select max(Score) as Second_Highest_Score
+    from Scores
+    where Score < (select max(Score) from Scores);
+quit;

@@ -1,0 +1,43 @@
+data partial_dates;
+    input PartDT $10.;
+    datalines;
+2019
+2024-11
+2023-01-19
+2023-08
+2024-11-09
+2018
+;
+
+data complete_dates;
+    set partial_dates;
+    length CompleteDate 8;
+    
+    /* Determine the format based on the length and presence of delimiters */
+    select;
+        /* Case 1: Only year provided (length 4) - add January 1st */
+        when (length(PartDT) = 4) do;
+            CompleteDate = mdy(1, 1, input(PartDT, 4.));
+        end;
+        
+        /* Case 2: Year and month provided (length 7) - add 1st day */
+        when (length(PartDT) = 7) do;
+            CompleteDate = mdy(input(substr(PartDT, 6, 2), 2.), 1, input(substr(PartDT, 1, 4), 4.));
+        end;
+        
+        /* Case 3: Full date provided (length 10) */
+        when (length(PartDT) = 10) do;
+            CompleteDate = mdy(input(substr(PartDT, 6, 2), 2.), input(substr(PartDT, 9, 2), 2.), input(substr(PartDT, 1, 4), 4.));
+        end;
+        
+        /* Default case */
+        otherwise CompleteDate = .;
+    end;
+    
+    format CompleteDate date9.;
+    
+run;
+
+proc print data=complete_dates noobs;
+    var PartDT CompleteDate;
+run;

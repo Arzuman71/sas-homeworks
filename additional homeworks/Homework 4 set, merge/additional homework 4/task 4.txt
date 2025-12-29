@@ -1,0 +1,38 @@
+
+data africa_1;
+    set MAPSSAS.AFRICA;
+    keep CONT ID SEGMENT;
+run;
+
+proc sort data=africa_1 nodupkey;
+    by _all_;
+run;
+
+data africa_400plus;
+    set africa_1;
+    where ID >= 400;
+run;
+
+
+data africa2_600less;
+    set MAPSSAS.AFRICA2;
+    where ID <= 600;
+run;
+
+
+proc sort data=africa_400plus;
+    by id cont;
+run;
+
+proc sort data=africa2_600less;
+    by id cont;
+run;
+
+
+
+data result;
+    merge africa_400plus(in=a) africa2_600less(in=b);
+    by id cont;
+    
+    if a and not b;
+run;

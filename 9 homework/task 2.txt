@@ -1,0 +1,25 @@
+data fishes;
+	set sashelp.fish;
+run;
+
+proc sort data=fishes out=sortedFish;
+	by species descending width;
+
+
+data secondmax;
+    set sortedFish;
+    by species descending width;
+    
+    if first.species then count = 0;
+    count + 1;
+    
+    if count = 2 then do;
+    secondmaxWidth = width;
+    output;
+    end; 
+    drop count width Length1- Length3 weight height;
+
+run;
+
+proc print data=secondmax;
+run;

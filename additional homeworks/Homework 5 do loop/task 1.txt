@@ -1,0 +1,33 @@
+PROC IMPORT DATAFILE="/home/u64370009/ShiftForHomework5.xlsx"
+ OUT=homework 
+ DBMS=XLSX 
+ REPLACE;
+RUN;
+data dummy;
+    length test $15 results $7;
+    do test="Basophils", "Eosinophils", "Hemoglobin";
+        do visit=1, 2;
+            do results="Low", "Normal", "High";
+                output;
+            end;
+        end;
+    end;
+
+    rename results = post_res visit = visitnum;
+
+run;
+proc sort data=dummy;
+by test post_res visitnum;
+run;
+proc sort data=homework;
+by test post_res visitnum;
+run;
+
+
+data merged;
+merge dummy homework;
+by test post_res visitnum;
+
+if missing(FIRST_GRP) then FIRST_GRP = 0;
+if missing(SECOND_GRP) then SECOND_GRP = 0;
+run;

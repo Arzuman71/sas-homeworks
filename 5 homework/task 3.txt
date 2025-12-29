@@ -1,0 +1,14 @@
+data students_detailed;
+	length University $20 Department $30 StudentID 8;
+
+	do University='Oakwood', 'Silvergate';
+
+		do Department='Medical School', 'Computer Science Department', 
+				'Business Department';
+
+			do StudentID=1 to 10;
+				output;
+			end;
+		end;
+	end;
+run;

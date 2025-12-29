@@ -1,0 +1,33 @@
+libname meanS "/home/u64370009";
+
+proc sort data=meanS.measure out=measureSorted;
+	by subjid visit;
+run;
+
+proc transpose data=measureSorted out=resultOfTranspose (drop=_NAME_);
+	by subjid visit;
+	id test;
+	var result;
+run;
+
+data result;
+	set resultOfTranspose;
+
+	if not missing(Weight) AND not missing(Height)then
+		do;
+			BMI_calculated=Weight / (Height/100)**2;
+
+			if not missing(BMI) then
+				do;
+
+					if abs(BMI_calculated - BMI) < 0.0001 then
+						flag='N';
+					else
+						flag='Y';
+				end;
+			else flag='Y';
+		end;
+run;
+
+proc print data=result;
+run;

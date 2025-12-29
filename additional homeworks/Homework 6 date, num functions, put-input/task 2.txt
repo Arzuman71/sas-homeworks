@@ -1,0 +1,11 @@
+libname dataDM "/home/u64370009";
+
+
+data result;
+  set dataDM.dm;
+  tstartcInDay = input(tstartc, DATE9.);
+  tendcInDay = input(tendc, ddmmyy10.);
+  TRTDUR = tendcInDay - tstartcInDay;
+  
+  drop tstartcInDay tendcInDay;
+run;

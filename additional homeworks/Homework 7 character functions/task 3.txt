@@ -1,0 +1,26 @@
+PROC IMPORT DATAFILE="/home/u64370009/data.xlsx" 
+    OUT=String 
+    DBMS=XLSX 
+    REPLACE;
+    range="STRING$A1:A3";
+    getnames=no;
+RUN;
+
+data reverse_words;
+    set String;
+    length TEXT1 TEXT2 $500;
+    
+    TEXT1 = A;
+    
+    word_count = COUNTW(TEXT1);
+    
+    TEXT2 = '';
+    do i = word_count to 1 by -1;
+        current_word = SCAN(TEXT1, i);
+        TEXT2 = CATX(' ', TEXT2, current_word);
+    end;
+    
+    TEXT2 = STRIP(TEXT2);
+    
+    keep TEXT1 TEXT2;
+run;

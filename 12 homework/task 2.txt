@@ -1,0 +1,11 @@
+proc sql;
+    create table fish_summary as
+    select 
+        Species,
+        sum(Width) as TotalWidth label='Total Width by Species',
+        mean(Width) as AvgWidth label='Average Width by Species'
+    from sashelp.fish
+    group by Species
+    having int(calculated AvgWidth) > 3
+    order by Species;
+quit;

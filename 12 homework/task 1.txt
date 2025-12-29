@@ -1,0 +1,21 @@
+proc sql;
+    create table heart_new as
+    select 
+        Status,
+        Sex,
+        case 
+            when Sex = 'Male' then 1
+            when Sex = 'Female' then 2
+            else . 
+        end as SEXN,
+        AgeAtStart,
+        case 
+            when AgeAtStart < 18 then 'Under 18'
+            when AgeAtStart >= 18 and AgeAtStart < 65 then 'Adults'
+            when AgeAtStart >= 65 then 'Elderly'
+            else ' ' 
+        end as AgeGroup
+    from sashelp.heart
+    where Status = 'Alive'
+    order by SEXN, AgeAtStart desc;
+quit;

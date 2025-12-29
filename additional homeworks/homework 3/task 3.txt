@@ -1,0 +1,26 @@
+data africa;
+set mapssas.africa;
+run;
+
+
+proc sort data=africa nodupkey out=africaUnique;
+by cont  id  segment;
+run;
+
+
+data result;
+set africaUnique;
+where id >= 400;
+
+run;
+
+
+
+
+
+
+
+
+
+
+

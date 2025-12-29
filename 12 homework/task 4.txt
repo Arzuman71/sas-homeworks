@@ -1,0 +1,31 @@
+libname lib "/home/u64370009";
+
+
+proc sql;
+    create table milestones_with_periods as
+    select 
+        m.*,
+        p.PERNAME as PERIOD
+    from 
+        lib.stdmile as m
+    left join 
+        lib.stdmper as p
+    on 
+        m.STID = p.STID 
+        and m.MLDATE between p.STDATE and p.ENDATE;
+quit;
+
+
+
+proc sql;
+    create table milestones_count_by_period as
+    select 
+        PERIOD,
+        count(*) as NUMBER_OF_MILESTONES
+    from 
+        work.milestones_with_periods
+    where 
+        PERIOD is not null
+    group by 
+        PERIOD;
+quit;

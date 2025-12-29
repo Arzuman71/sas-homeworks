@@ -1,0 +1,56 @@
+/* Создаем исходные наборы данных */
+data Meals;
+infile datalines dsd;
+length MEAL $15;
+    input MEAL $ ;
+    datalines;
+Spaghetti
+Caesar Salad
+Chicken Curry
+Beef Stew
+Veggie Burger
+;
+run;
+
+data Drink;
+infile datalines dsd;
+length DRINK $15;
+input DRINK $;
+    datalines;
+Lemonade
+Iced Tea
+Coffee
+Smoothie
+Orange Juice
+;
+run;
+
+data Snacks;
+infile datalines dsd;
+length SNACK $15;
+    input SNACK $;
+    datalines;
+Potato Chips
+Granola Bar
+Chocolate Cake
+Pretzels
+Fruit Salad
+;
+run;
+
+
+proc sql;
+    create table All_Combinations as
+    select 
+        m.MEAL,
+        d.DRINK,
+        s.SNACK
+    from 
+        Meals m,
+        Snacks s,
+        Drink d;
+quit;
+
+proc print data=All_Combinations;
+run;
+

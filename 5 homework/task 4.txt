@@ -1,0 +1,68 @@
+DATA basketballMatches;
+	input HomeTM $ AwayTM $ HTMScore ATMScore;
+	label HomeTM=“Home Team”
+	  AwayTM=“Away Team”
+	  HTMScore=“Home Team Score”
+	  ATMScore=“Away Team Score”;
+	datalines;
+Lakers Warriors 112 105
+Celtics Nets 120 110
+Suns Kings 98 102
+Kings Celtics 115 113
+Warriors Nets 110 110
+;
+run;
+
+data allTeam;
+set basketballMatches end=eof;
+	
+		teams=HomeTM;
+		output;
+		teams=AwayTM;
+		output;
+	keep teams;
+run;
+
+proc sort data=allTeam out=allUniqueTeam nodupkey;
+	by teams;
+run;
+
+data uniqueTeamsCalculateCount;
+	id = 1;
+	set allUniqueTeam end=eof;
+	
+		countTeams + 1;
+		if eof;
+	keep countTeams id;
+run;
+
+data calculate;
+id = 1;
+		set basketballMatches end=eof;
+	
+		playedCount + 1;
+		if HTMScore > ATMScore then winsHomeTeam +1;
+		else if ATMScore > HTMScore then winsAwayTeam +1;
+	
+	if eof;
+	keep winsHomeTeam winsAwayTeam playedCount id;
+run;
+
+proc sort  data= uniqueTeamsCalculateCount;
+by id;
+run;
+
+proc sort  data= calculate;
+by id;
+run;
+
+
+data finalResult;
+	merge calculate uniqueTeamsCalculateCount;
+	by id;
+	missingPlayedCount=countTeams * (countTeams - 1) - playedCount;
+	keep playedCount missingPlayedCount winsHomeTeam winsAwayTeam;
+run;
+
+proc print data=finalResult;
+run;

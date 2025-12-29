@@ -1,0 +1,34 @@
+data Cities1;
+	infile datalines delimiter="#";
+	length CityID 8 Cname $30 Temp $8;
+	input CityID Cname $ Temp $;
+	datalines;
+1#New York#19
+2#Miami#25
+3#Chicago#18
+;
+run;
+
+data Cities2;
+	infile datalines delimiter="#";
+	length CityID 8 Cname $30 Temp $8;
+	input CityID Cname $ Temp $;
+	datalines;
+4#Los Angelos#19C
+5#New Hampshire#34C
+6#Massachusetts#12C
+;
+run;
+
+data twoCities;
+	set Cities1 (in=a) Cities2 (in=b);
+	by CityID;
+
+	if a then
+		Source=1;
+	if b then
+		Source=2;
+run;
+
+proc print data=twoCities;
+run;

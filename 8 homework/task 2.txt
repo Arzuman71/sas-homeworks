@@ -1,0 +1,63 @@
+data shoes_with_groups;
+	set sashelp.shoes;
+	length Sales_Group $ 20;
+
+	if not missing(Sales) then
+		do;
+
+			if 1 <=Sales < 10000 then
+				Sales_Group="Low Sales";
+			else if 10000 <=Sales < 500000 then
+				Sales_Group="Medium Sales";
+			else if Sales >=500000 then
+				Sales_Group="High Sales";
+		end;
+run;
+
+proc sort data=sashelp.shoes out=all_unique_subsidiaries(keep=Subsidiary) 
+		nodupkey;
+	by Subsidiary;
+run;
+
+data dummy;
+	set all_unique_subsidiaries;
+	length Sales_Group $ 20;
+
+	do Sales_Group="Low Sales", "Medium Sales", "High Sales";
+		output;
+	end;
+run;
+
+proc freq data=shoes_with_groups noprint;
+	where not missing(Sales_Group);
+	tables Subsidiary * Sales_Group / 
+		out=freq_output;
+run;
+
+
+proc sort data=dummy;
+	by Subsidiary Sales_Group;
+run;
+
+proc sort data=freq_output;
+	by Subsidiary Sales_Group;
+run;
+
+data final_sales_groups;
+	merge dummy(in=a) freq_output(keep=Subsidiary Sales_Group Count);
+	by Subsidiary Sales_Group;
+
+	if a then
+		do;
+
+			if missing(Count) then
+				Frequency=0;
+			else
+				Frequency=Count;
+		end;
+	keep Subsidiary Sales_Group Frequency;
+run;
+
+proc print data=final_sales_groups;
+	title "Frequency of Sales Groups by Subsidiary";
+run;

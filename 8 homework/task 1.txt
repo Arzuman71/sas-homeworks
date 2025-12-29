@@ -1,0 +1,26 @@
+proc sort data=sashelp.shoes out=sortedShose;
+by Region;
+run;
+
+proc means data=sortedShose n mean median std q1 q3 min max noprint;
+    by Region;
+    var Sales;
+    output out=Sales_Stats 
+        n=Shoes_Count 
+        mean=Mean_Sales 
+        median=Median_Sales 
+        std=Std_Dev 
+        q1=First_Quartile 
+        q3=Third_Quartile 
+        min=Minimum_Sales 
+        max=Maximum_Sales;
+run;
+
+data StatisticsForSalesOfShoes;
+    set Sales_Stats;
+    drop _TYPE_ _FREQ_;
+run;
+
+proc print data=StatisticsForSalesOfShoes;
+    title "Statistics for Sales of Shoes";
+run;

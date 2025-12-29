@@ -1,0 +1,26 @@
+
+data depositData;
+    deposit = 10000;
+    interest_rate = 0.03;
+    year = 0;
+    
+    do while(deposit < 13000);
+        year + 1;
+        deposit = deposit * (1 + interest_rate);
+        if deposit < 13000 then resultDeposit = deposit;
+        output;
+        
+    end;
+    drop  deposit;
+
+run;
+
+proc sort data=depositData;
+by descending resultDeposit;
+run;
+
+data result;
+set depositdata;
+by descending resultDeposit;
+if _n_ = 1; 
+run;

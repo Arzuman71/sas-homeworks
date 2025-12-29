@@ -1,0 +1,17 @@
+data Bream Roach Parkki;
+    set sashelp.fish;
+    
+
+    if Species = 'Bream' then output Bream;
+    else if Species = 'Roach' then output Roach;
+    else if Species = 'Parkki' then output Parkki;
+run;
+
+proc print data=Bream;
+run;
+
+proc print data=Roach;
+run;
+
+proc print data=Parkki;
+run;

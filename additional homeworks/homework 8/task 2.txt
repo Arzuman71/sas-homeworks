@@ -1,0 +1,49 @@
+data play;
+
+    infile datalines delimiter="#";
+    
+    input DAY $ GAME $ SCORE $;
+
+datalines;
+Day 1#TUN-AUS#0:1
+Day 1#POL-SAU#2:0
+Day 1#FRA-DEN#2:1
+Day 1#ARG-MEX#2:0
+Day 2#JAP-CRC#0:1
+Day 2#BEL-MOR#0:2
+Day 2#CRO-CAN#4:0
+Day 2#SPA-GER#1:1
+;
+run;
+
+
+data games_goals;
+set play;
+	team1_goals = input(scan(score, 1, ":"), best.);
+    team2_goals = input(scan(score, 2, ":"), best.);
+    
+    total_goals = team1_goals + team2_goals;
+
+	keep DAY GAME SCORE total_goals;
+run;
+
+proc sort data=games_goals;
+    by DAY;
+run;
+
+proc means data=games_goals noprint;
+    by DAY;
+    var total_goals;
+    output out=day_stats
+        n=games_count
+        min=min_goals
+        max=max_goals
+        mean=avg_goals;
+run;
+
+
+data day_stats_formatted;
+    set day_stats;
+    
+    keep DAY games_count Min_Goals Max_Goals Avg_Goals;
+run;

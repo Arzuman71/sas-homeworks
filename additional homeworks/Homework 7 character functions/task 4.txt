@@ -1,0 +1,25 @@
+data capitalize_words_simple;
+    length text capitalized_text $500;
+    
+    text = "there were a lot of paintings of monkeys waving bamboo sticks in the gallery";
+    
+    word_count = COUNTW(text);
+    capitalized_text = '';
+    
+    do i = 1 to word_count;
+        word = SCAN(text, i);
+        
+        if LENGTHN(word) > 0 then do;
+        
+            new_word = UPCASE(SUBSTR(word, 1, 1));
+            if LENGTHN(word) > 1 then
+                new_word = CATS(new_word, SUBSTR(word, 2));
+            
+
+            if i = 1 then capitalized_text = new_word;
+            else capitalized_text = CATX(' ', capitalized_text, new_word);
+        end;
+    end;
+    
+    keep text capitalized_text;
+run;

@@ -1,0 +1,241 @@
+/* 3.1.*/
+
+proc format;
+    value fmtCorrect
+        low - 12 = "Low"
+        13 - 20 = "Medium"
+        21 - high = "High";
+    
+    invalue nrind
+        "Low" = 1
+        "Medium" = 2
+        "High" = 3;
+run;
+
+
+/* 3.2 */
+
+data test;
+length name $10;
+    input name $ age;
+    datalines;
+Karen 8
+David 19
+Tigranuhi 21
+Katarine 30
+Hasmik 12
+Gor 21
+Hayk 28
+;
+run;
+
+proc print data=test;
+run;
+
+
+
+
+
+/* 3.3 */
+
+data tests_result;
+    length PatientID 8 Test $20 Value $10;
+    infile datalines dlm='#';
+    input PatientID Test $ Value $;
+    datalines;
+1#Blood Pressure#120/80
+1#Heart Rate#75
+2#Blood Pressure#140/90
+2#Heart Rate#85
+3#Blood Pressure#130/85
+3#Heart Rate#70
+;
+run;
+
+data tests_unit;
+    length PatientID 8 Test $20 Unit $10;
+    infile datalines dlm='#';
+    input PatientID Test $ Unit $;
+    datalines;
+1#Blood Pressure#mmHg
+1#Heart Rate#bpm
+2#Blood Pressure#mmHg
+2#Heart Rate#bpm
+3#Blood Pressure#mmHg
+3#Heart Rate#bpm
+;
+run;
+
+proc sort data=tests_result;
+    by PatientID Test;
+run;
+
+proc sort data=tests_unit;
+    by PatientID Test;
+run;
+
+data test;
+    merge tests_result tests_unit;
+    by PatientID Test;
+run;
+
+proc print data=test;
+run;
+
+
+
+
+
+
+/* 3.4 */
+
+
+data test;
+    length Comment $200;
+    infile datalines dlm='#';
+    input ID $ Name $ Comment $;
+    datalines;
+2#James#Comment 1
+8#John#Comment 3
+3#Max#Comment 2
+5#Eduard#Comment 5
+4#Cristiano#Comment 1
+6#Bob#Comment 3
+7#Laura#Comment 3
+1#Sofia#Comment 5
+2#James#Comment 1
+;
+run;
+
+data test1;
+    length Comment $280;
+    infile datalines dlm='#';
+    input ID $ Age Comment $;
+    datalines;
+1#19#Comment 3
+2#25#Comment 1
+2#25#Comment 1
+3#87#Comment 2
+8#12#Comment 3
+5#8#Comment 4
+7#29#Comment 7
+6#34#Comment 1
+4#56#Comment 2
+;
+run;
+
+proc sort data=test;
+    by ID Comment;
+run;
+
+proc sort data=test1 nodup;
+    by ID Comment;
+run;
+
+data fin;
+length Comment $280;
+    merge test test1;
+    by ID Comment;
+run;
+
+proc print data= fin;
+run;
+
+
+
+
+
+
+
+/* 3.5  */
+
+data test;
+length flag $5;
+FLAG = 'NO';
+do i = 9 to 1 by -1;
+if i = 5 then FLAG = 'YES';
+output;
+FLAG = 'NO';
+end;
+run;
+
+
+
+
+
+
+
+/* 3.6 */
+
+proc format;
+    invalue name
+        "Alfred" = 1
+        "Alice" = 2
+        "Barbara" = 3
+        other = .;
+    invalue gender
+        "M" = 1
+        "F" = 2
+        other = .;
+run;
+
+data class;
+    set sashelp.class;
+
+    NAMEN = input(name, name.);
+    GENDERN = input(sex, gender.);
+
+    HGWG = strip(put(Height, best.)) || ", " || strip(put(Weight, best.));
+    Wgt_ROUND = put(round(Weight, 0.001),best.);
+run;
+
+proc freq data=class;
+    tables GENDERN;
+run;
+
+
+
+
+
+
+
+
+/* 3.7 */
+
+
+data cars(where=(upcase(Make)="VOLKSWAGEN") label="Cars data (Volkswagen)");
+    length Wishlist $200;
+    label TPORIGDT = "Type, Origin, DriveTrain"
+    EngHorse = "Engine/Horse Power"
+    ;
+    set sashelp.cars;
+
+    TPORIGDT = strip(Type) || ", " || strip(Origin) || ", " || strip(substr(DriveTrain,1,1)) || ",";
+
+    EngineSizeM = int(EngineSize);
+
+    TotalSum + INVOICE;
+
+    EngHorse = strip(put(EngineSize,8.2)) || " (" ||  cats(where=(upcase(Make)="VOLKSWAGEN") );
+    length Wishlist $200;
+    label TPORIGDT = "Type, Origin, DriveTrain"
+    EngHorse = "Engine/Horse Power"
+    ;
+
+    if find(lowcase(MODEL),"jetta") then Wishlist = "plus";
+    else Wishlist = "minus";
+
+run;
+
+proc sort data=cars;
+    by TPORIGDT;
+run;
+
+proc means data=cars;
+    by TPORIGDT;
+    var invoice;
+    output out=cars_data n=n_ mean=_mean q1=_q1 q3=q3_;
+run;
+
+
+
